@@ -8,6 +8,8 @@ on:
 jobs:
   publish-and-rebuild:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Publish due blog posts
         id: publish
