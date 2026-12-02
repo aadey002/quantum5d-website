@@ -184,6 +184,14 @@ tr:hover{background:#f9f8fd}
 
   <div class="content">
 
+    <!-- GA4 site picker: every GA4 number below is for this one site only -->
+    <div class="date-range" id="gaSitePicker" style="flex-wrap:wrap">
+      <span>GA4 site:</span>
+      <button class="active" data-site="496433313">quantum5dconsulting.com</button>
+      <button data-site="546933895">quantum5d.ai</button>
+      <button data-site="526612193">ACHE Study Smart</button>
+    </div>
+
     <!-- ==================== TAB 1: REACH ==================== -->
     <div class="tab-panel active" id="panel-reach">
       <div class="date-range" id="reachDateRange">
@@ -192,7 +200,7 @@ tr:hover{background:#f9f8fd}
         <button class="active" data-days="30">30d</button>
         <button data-days="90">90d</button>
       </div>
-      <div class="source-tag"><span class="dot"></span>Source: GA4 + Supabase site_events <span id="reachFresh">--</span></div>
+      <div class="source-tag"><span class="dot"></span>Source: GA4 (<span class="ga-site-label"></span>) + Supabase site_events <span id="reachFresh">--</span></div>
 
       <div class="kpi-grid" id="reachKpis">
         <div class="kpi-card">
@@ -214,15 +222,21 @@ tr:hover{background:#f9f8fd}
 
       <div id="reachSampleWarn"></div>
 
+      <div class="panel" style="margin-bottom:20px">
+        <h3>Visitors by Site</h3>
+        <div class="source-tag"><span class="dot"></span>Source: GA4, one property per site (not added together)</div>
+        <div id="reachBySite"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+
       <div class="grid-2">
         <div class="panel">
           <h3>Traffic Sources by Channel</h3>
-          <div class="source-tag"><span class="dot"></span>Source: GA4</div>
+          <div class="source-tag"><span class="dot"></span>Source: GA4 &middot; <span class="ga-site-label"></span> &middot; last 30 days</div>
           <div id="reachChannels"><div class="loading"><div class="spinner"></div></div></div>
         </div>
         <div class="panel">
           <h3>Referral Channels</h3>
-          <div class="source-tag"><span class="dot"></span>Source: GA4</div>
+          <div class="source-tag"><span class="dot"></span>Source: GA4 &middot; <span class="ga-site-label"></span> &middot; last 30 days</div>
           <div id="reachReferrals"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
@@ -236,7 +250,7 @@ tr:hover{background:#f9f8fd}
         <button class="active" data-days="30">30d</button>
         <button data-days="90">90d</button>
       </div>
-      <div class="source-tag"><span class="dot"></span>Source: GA4 + Supabase blog_views <span id="learningFresh">--</span></div>
+      <div class="source-tag"><span class="dot"></span>Source: GA4 (<span class="ga-site-label"></span>) + Supabase blog_views <span id="learningFresh">--</span></div>
 
       <div class="kpi-grid" id="learningKpis">
         <div class="kpi-card">
@@ -261,7 +275,7 @@ tr:hover{background:#f9f8fd}
       <div class="grid-2">
         <div class="panel">
           <h3>Top Articles by Pageview</h3>
-          <div class="source-tag"><span class="dot"></span>Source: GA4</div>
+          <div class="source-tag"><span class="dot"></span>Source: GA4 &middot; <span class="ga-site-label"></span> &middot; last 30 days</div>
           <div id="learningTopPages"><div class="loading"><div class="spinner"></div></div></div>
         </div>
         <div class="panel">
@@ -389,12 +403,12 @@ tr:hover{background:#f9f8fd}
       <div class="grid-2">
         <div class="panel">
           <h3>Top Blog Posts by Pageview</h3>
-          <div class="source-tag"><span class="dot"></span>Source: GA4</div>
+          <div class="source-tag"><span class="dot"></span>Source: GA4 &middot; <span class="ga-site-label"></span> &middot; last 30 days</div>
           <div id="ciTopBlog"><div class="loading"><div class="spinner"></div></div></div>
         </div>
         <div class="panel">
           <h3>Top Referral Sources</h3>
-          <div class="source-tag"><span class="dot"></span>Source: GA4</div>
+          <div class="source-tag"><span class="dot"></span>Source: GA4 &middot; <span class="ga-site-label"></span> &middot; last 30 days</div>
           <div id="ciTopReferrals"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
@@ -641,6 +655,65 @@ tr:hover{background:#f9f8fd}
     return _ga4Loading;
   }
 
+  // ============ GA4 SITE PICKER ============
+  // The API returns one block per site ({ sites: [...] }); sites are never added together.
+  var GA_SITE_NAMES = { '496433313': 'quantum5dconsulting.com', '546933895': 'quantum5d.ai', '526612193': 'ACHE Study Smart' };
+  var gaSiteId = '496433313';
+
+  function gaSiteName() { return GA_SITE_NAMES[gaSiteId] || gaSiteId; }
+
+  function gaPick(all) {
+    if (!all || !all.sites) return null;
+    for (var i = 0; i < all.sites.length; i++) {
+      if (all.sites[i].id === gaSiteId) return all.sites[i];
+    }
+    return null;
+  }
+
+  function setGaSiteLabels() {
+    document.querySelectorAll('.ga-site-label').forEach(function(el) { el.textContent = gaSiteName(); });
+  }
+
+  function gaSitePeriod(s, days) {
+    if (days === 7) return { visitors: s.visitors_7d || 0, sessions: s.sessions_7d || 0 };
+    if (days === 90) return { visitors: s.visitors_90d || 0, sessions: s.sessions_90d || 0 };
+    return { visitors: s.visitors_30d || 0, sessions: s.sessions_30d || 0 };
+  }
+
+  function renderBySite(all, days) {
+    var el = document.getElementById('reachBySite');
+    if (!all || !all.sites) {
+      el.innerHTML = '<p style="color:var(--soft-purple);font-size:13px">GA4 not connected</p>';
+      return;
+    }
+    var html = '<div class="table-wrap"><table><thead><tr><th>Site</th><th>Visitors (' + days + 'd)</th><th>Sessions (' + days + 'd)</th><th>Visitors last 7d</th><th>Prior 7d</th><th>Change</th></tr></thead><tbody>';
+    all.sites.forEach(function(s) {
+      if (s.error) {
+        html += '<tr><td><strong>' + escHtml(s.name) + '</strong></td><td colspan="5" style="color:var(--danger)">GA4 error: ' + escHtml(String(s.error).slice(0, 160)) + '</td></tr>';
+        return;
+      }
+      var p = gaSitePeriod(s, days);
+      var cur = s.visitors_7d || 0, prev = s.visitors_prev_7d || 0;
+      var chg = prev > 0 ? (Math.round(((cur - prev) / prev) * 100) + '%') : (cur > 0 ? 'new' : '--');
+      if (prev > 0 && cur >= prev) chg = '+' + chg;
+      html += '<tr><td><strong>' + escHtml(s.name) + '</strong></td><td>' + p.visitors + '</td><td>' + p.sessions + '</td><td>' + cur + '</td><td>' + prev + '</td><td>' + chg + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    el.innerHTML = html;
+  }
+
+  document.querySelectorAll('#gaSitePicker button').forEach(function(b) {
+    b.addEventListener('click', function() {
+      gaSiteId = b.getAttribute('data-site');
+      document.querySelectorAll('#gaSitePicker button').forEach(function(x) { x.classList.toggle('active', x === b); });
+      setGaSiteLabels();
+      loadReach();
+      loadLearning();
+      loadIntelligence();
+    });
+  });
+  setGaSiteLabels();
+
   // ============ LOAD ALL ============
   function loadAll() {
     _ga4Cache = null;
@@ -659,41 +732,33 @@ tr:hover{background:#f9f8fd}
     var since = daysAgo(days);
     document.getElementById('reachFresh').textContent = '| Refreshed ' + freshTs();
 
-    getGA4Data().then(function(ga) {
-      if (!ga) {
+    getGA4Data().then(function(all) {
+      renderBySite(all, days);
+      var ga = gaPick(all);
+      if (!ga || ga.error) {
+        var msg = !all ? 'GA4 not connected' : 'GA4 error for ' + gaSiteName();
+        var detail = !all ? 'Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.' : escHtml(String((ga && ga.error) || 'No data returned for this site').slice(0, 160));
         document.getElementById('rSessions').textContent = '--';
-        document.getElementById('rSessionsSub').textContent = 'GA4 not connected';
+        document.getElementById('rSessionsSub').textContent = msg;
         document.getElementById('rVisitors').textContent = '--';
-        document.getElementById('rVisitorsSub').textContent = 'GA4 not connected';
+        document.getElementById('rVisitorsSub').textContent = msg;
         document.getElementById('rNewReturn').textContent = '--';
-        document.getElementById('rNewReturnSub').textContent = 'GA4 not connected';
-        document.getElementById('reachChannels').innerHTML = '<div class="ga4-placeholder"><h3>GA4 Not Connected</h3><p>Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.</p></div>';
-        document.getElementById('reachReferrals').innerHTML = '<div class="ga4-placeholder"><h3>GA4 Not Connected</h3><p>Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.</p></div>';
+        document.getElementById('rNewReturnSub').textContent = msg;
+        document.getElementById('reachSampleWarn').innerHTML = '';
+        document.getElementById('reachChannels').innerHTML = '<div class="ga4-placeholder"><h3>' + escHtml(msg) + '</h3><p>' + detail + '</p></div>';
+        document.getElementById('reachReferrals').innerHTML = '<div class="ga4-placeholder"><h3>' + escHtml(msg) + '</h3><p>' + detail + '</p></div>';
         return;
       }
 
-      // Sessions and visitors (use 7d data scaled or direct values)
-      var sessions = ga.sessions_7d || 0;
-      var visitors = ga.visitors_7d || 0;
-      var prevSessions = ga.sessions_prev_7d || 0;
-      var prevVisitors = ga.visitors_prev_7d || 0;
-
-      if (days === 30 && ga.sessions_30d) {
-        sessions = ga.sessions_30d;
-        visitors = ga.visitors_30d || visitors;
-      } else if (days === 7) {
-        sessions = ga.sessions_7d || 0;
-        visitors = ga.visitors_7d || 0;
-      } else if (days === 90) {
-        // Estimate from 30d if 90d not available
-        sessions = ga.sessions_30d ? Math.round(ga.sessions_30d * 3) : Math.round((ga.sessions_7d || 0) * 13);
-        visitors = ga.visitors_30d ? Math.round(ga.visitors_30d * 2.5) : Math.round((ga.visitors_7d || 0) * 10);
-      }
+      // Sessions and visitors for this site and period (real GA4 values, 7d / 30d / 90d)
+      var per = gaSitePeriod(ga, days);
+      var sessions = per.sessions;
+      var visitors = per.visitors;
 
       document.getElementById('rSessions').textContent = sessions;
-      document.getElementById('rSessionsSub').textContent = days + 'd period';
+      document.getElementById('rSessionsSub').textContent = gaSiteName() + ' · ' + days + 'd';
       document.getElementById('rVisitors').textContent = visitors;
-      document.getElementById('rVisitorsSub').textContent = days + 'd period';
+      document.getElementById('rVisitorsSub').textContent = gaSiteName() + ' · ' + days + 'd';
 
       // New vs Returning
       if (ga.new_users !== undefined && ga.returning_users !== undefined) {
@@ -758,12 +823,15 @@ tr:hover{background:#f9f8fd}
     document.getElementById('learningFresh').textContent = '| Refreshed ' + freshTs();
 
     // GA4 data for pages per session, avg time, return rate
-    getGA4Data().then(function(ga) {
-      if (!ga) {
+    getGA4Data().then(function(all) {
+      var ga = gaPick(all);
+      if (!ga || ga.error) {
+        var msg = !all ? 'GA4 Not Connected' : 'GA4 error for ' + gaSiteName();
         document.getElementById('lPagesPerSession').textContent = '--';
         document.getElementById('lAvgTime').textContent = '--';
         document.getElementById('lReturnRate').textContent = '--';
-        document.getElementById('learningTopPages').innerHTML = '<div class="ga4-placeholder"><h3>GA4 Not Connected</h3><p>Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.</p></div>';
+        document.getElementById('learningSampleWarn').innerHTML = '';
+        document.getElementById('learningTopPages').innerHTML = '<div class="ga4-placeholder"><h3>' + escHtml(msg) + '</h3><p>' + (!all ? 'Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.' : 'No data returned for this site.') + '</p></div>';
         return;
       }
 
@@ -994,10 +1062,13 @@ tr:hover{background:#f9f8fd}
     document.getElementById('intelligenceFresh').textContent = '| Refreshed ' + freshTs();
 
     // GA4: top blog posts and referral sources
-    getGA4Data().then(function(ga) {
-      if (!ga) {
-        document.getElementById('ciTopBlog').innerHTML = '<div class="ga4-placeholder"><h3>GA4 Not Connected</h3><p>Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.</p></div>';
-        document.getElementById('ciTopReferrals').innerHTML = '<div class="ga4-placeholder"><h3>GA4 Not Connected</h3><p>Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.</p></div>';
+    getGA4Data().then(function(all) {
+      var ga = gaPick(all);
+      if (!ga || ga.error) {
+        var msg = !all ? 'GA4 Not Connected' : 'GA4 error for ' + gaSiteName();
+        var detail = !all ? 'Set the GA4_SERVICE_ACCOUNT_KEY environment variable in Vercel.' : 'No data returned for this site.';
+        document.getElementById('ciTopBlog').innerHTML = '<div class="ga4-placeholder"><h3>' + escHtml(msg) + '</h3><p>' + detail + '</p></div>';
+        document.getElementById('ciTopReferrals').innerHTML = '<div class="ga4-placeholder"><h3>' + escHtml(msg) + '</h3><p>' + detail + '</p></div>';
         return;
       }
 

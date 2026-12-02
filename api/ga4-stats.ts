@@ -1,10 +1,20 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import crypto from 'crypto'
 
-// GA4 property IDs
+// GA4 property IDs. Each site is reported on its own; numbers are never added
+// across sites (a person who visits two sites would otherwise count twice).
 const PROPERTIES = [
   { id: '496433313', name: 'quantum5dconsulting.com' },
   { id: '546933895', name: 'quantum5d.ai' },
+  { id: '526612193', name: 'ACHE Study Smart' },
+]
+
+// Visitor/session totals for these periods come back in one report per site.
+const TOTAL_RANGES = [
+  { name: 'd7', startDate: '7daysAgo', endDate: 'yesterday' },
+  { name: 'prev7', startDate: '14daysAgo', endDate: '8daysAgo' },
+  { name: 'd30', startDate: '30daysAgo', endDate: 'yesterday' },
+  { name: 'd90', startDate: '90daysAgo', endDate: 'yesterday' },
 ]
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -98,15 +108,6 @@ interface GARow {
   metricValues?: Array<{ value: string }>
 }
 
-function sumMetric(report: Record<string, unknown>, metricIndex: number): number {
-  const rows = (report as { rows?: GARow[] }).rows || []
-  let total = 0
-  for (const row of rows) {
-    total += parseInt((row.metricValues || [])[metricIndex]?.value || '0', 10)
-  }
-  return total
-}
-
 function extractDimensionMetric(
   report: Record<string, unknown>,
   dimIndex: number,
@@ -119,14 +120,72 @@ function extractDimensionMetric(
   }))
 }
 
-async function fetchAllProperties(
-  token: string,
-  body: Record<string, unknown>
-): Promise<Record<string, unknown>[]> {
-  const results = await Promise.all(
-    PROPERTIES.map((p) => runReport(token, p.id, body))
-  )
-  return results
+// Read one metric per named date range from a multi-range report.
+// GA4 adds a "dateRange" dimension holding the range name when there are 2+ ranges.
+function metricByRange(report: Record<string, unknown>, metricIndex: number): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const r of TOTAL_RANGES) out[r.name] = 0
+  const rows = (report as { rows?: GARow[] }).rows || []
+  for (const row of rows) {
+    const range = (row.dimensionValues || [])[0]?.value || ''
+    if (range in out) out[range] = parseInt((row.metricValues || [])[metricIndex]?.value || '0', 10)
+  }
+  return out
+}
+
+async function siteStats(token: string, p: { id: string; name: string }) {
+  const [totals, topPagesReport, sourceReport, dailyReport] = await Promise.all([
+    // --- 1. Visitors, sessions, pageviews for 7d / prior 7d / 30d / 90d ---
+    runReport(token, p.id, {
+      dateRanges: TOTAL_RANGES,
+      metrics: [{ name: 'totalUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }],
+    }),
+    // --- 2. Top pages (last 30d) ---
+    runReport(token, p.id, {
+      dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
+      dimensions: [{ name: 'pagePath' }],
+      metrics: [{ name: 'screenPageViews' }],
+      orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+      limit: 10,
+    }),
+    // --- 3. Traffic sources (last 30d) ---
+    runReport(token, p.id, {
+      dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
+      dimensions: [{ name: 'sessionSource' }],
+      metrics: [{ name: 'sessions' }],
+      orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+      limit: 10,
+    }),
+    // --- 4. Daily visitors (last 30d for trend chart) ---
+    runReport(token, p.id, {
+      dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
+      dimensions: [{ name: 'date' }],
+      metrics: [{ name: 'totalUsers' }],
+      orderBys: [{ dimension: { dimensionName: 'date' }, desc: false }],
+    }),
+  ])
+
+  const users = metricByRange(totals, 0)
+  const sessions = metricByRange(totals, 1)
+  const views = metricByRange(totals, 2)
+
+  return {
+    id: p.id,
+    name: p.name,
+    error: null as string | null,
+    visitors_7d: users.d7,
+    sessions_7d: sessions.d7,
+    pageviews_7d: views.d7,
+    visitors_prev_7d: users.prev7,
+    sessions_prev_7d: sessions.prev7,
+    visitors_30d: users.d30,
+    sessions_30d: sessions.d30,
+    visitors_90d: users.d90,
+    sessions_90d: sessions.d90,
+    top_pages: extractDimensionMetric(topPagesReport, 0, 0).map((i) => ({ pagePath: i.key, views: i.value })),
+    traffic_sources: extractDimensionMetric(sourceReport, 0, 0).map((i) => ({ source: i.key, sessions: i.value })),
+    daily_visitors: extractDimensionMetric(dailyReport, 0, 0).map((i) => ({ date: i.key, users: i.value })),
+  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -145,108 +204,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const token = await getAccessToken(sa)
 
-    // --- 1. Visitors & sessions: last 7d vs previous 7d ---
-    const [current7dReports, prev7dReports] = await Promise.all([
-      fetchAllProperties(token, {
-        dateRanges: [{ startDate: '7daysAgo', endDate: 'yesterday' }],
-        metrics: [
-          { name: 'totalUsers' },
-          { name: 'sessions' },
-        ],
-      }),
-      fetchAllProperties(token, {
-        dateRanges: [{ startDate: '14daysAgo', endDate: '8daysAgo' }],
-        metrics: [
-          { name: 'totalUsers' },
-          { name: 'sessions' },
-        ],
-      }),
-    ])
+    // One block per site. A failure on one property is reported on that site
+    // only, so the other sites still show their numbers.
+    const sites = await Promise.all(
+      PROPERTIES.map(async (p) => {
+        try {
+          return await siteStats(token, p)
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err)
+          console.error('GA4 stats error for ' + p.name + ':', message)
+          return { id: p.id, name: p.name, error: message }
+        }
+      })
+    )
 
-    let visitors_7d = 0
-    let sessions_7d = 0
-    let visitors_prev_7d = 0
-    let sessions_prev_7d = 0
-
-    for (const r of current7dReports) {
-      visitors_7d += sumMetric(r, 0)
-      sessions_7d += sumMetric(r, 1)
-    }
-    for (const r of prev7dReports) {
-      visitors_prev_7d += sumMetric(r, 0)
-      sessions_prev_7d += sumMetric(r, 1)
-    }
-
-    // --- 2. Top pages (last 30d, both properties) ---
-    const topPagesReports = await fetchAllProperties(token, {
-      dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
-      dimensions: [{ name: 'pagePath' }],
-      metrics: [{ name: 'screenPageViews' }],
-      orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
-      limit: 20,
-    })
-
-    const pageMap = new Map<string, number>()
-    for (const report of topPagesReports) {
-      for (const item of extractDimensionMetric(report, 0, 0)) {
-        pageMap.set(item.key, (pageMap.get(item.key) || 0) + item.value)
-      }
-    }
-    const top_pages = Array.from(pageMap.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([pagePath, views]) => ({ pagePath, views }))
-
-    // --- 3. Traffic sources (last 30d, both properties) ---
-    const sourceReports = await fetchAllProperties(token, {
-      dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
-      dimensions: [{ name: 'sessionSource' }],
-      metrics: [{ name: 'sessions' }],
-      orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
-      limit: 20,
-    })
-
-    const sourceMap = new Map<string, number>()
-    for (const report of sourceReports) {
-      for (const item of extractDimensionMetric(report, 0, 0)) {
-        sourceMap.set(item.key, (sourceMap.get(item.key) || 0) + item.value)
-      }
-    }
-    const traffic_sources = Array.from(sourceMap.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([source, sessions]) => ({ source, sessions }))
-
-    // --- 4. Daily visitors (last 30d for trend chart) ---
-    const dailyReports = await fetchAllProperties(token, {
-      dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
-      dimensions: [{ name: 'date' }],
-      metrics: [{ name: 'totalUsers' }],
-      orderBys: [{ dimension: { dimensionName: 'date' }, desc: false }],
-    })
-
-    const dailyMap = new Map<string, number>()
-    for (const report of dailyReports) {
-      for (const item of extractDimensionMetric(report, 0, 0)) {
-        dailyMap.set(item.key, (dailyMap.get(item.key) || 0) + item.value)
-      }
-    }
-    const daily_visitors = Array.from(dailyMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([date, users]) => ({ date, users }))
-
-    return res.status(200).json({
-      error: null,
-      data: {
-        visitors_7d,
-        visitors_prev_7d,
-        sessions_7d,
-        sessions_prev_7d,
-        top_pages,
-        traffic_sources,
-        daily_visitors,
-      },
-    })
+    return res.status(200).json({ error: null, data: { sites } })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.error('GA4 stats error:', message)
