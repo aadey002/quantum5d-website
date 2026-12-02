@@ -641,7 +641,9 @@ tr:hover{background:#f9f8fd}
   function getGA4Data() {
     if (_ga4Cache) return Promise.resolve(_ga4Cache);
     if (_ga4Loading) return _ga4Loading;
-    _ga4Loading = fetch('/api/ga4-stats').then(function(r) { return r.json(); }).then(function(resp) {
+    _ga4Loading = fetch('/api/ga4-stats', {
+      headers: { 'x-admin-token': sessionStorage.getItem('q5d_auth') || '' }
+    }).then(function(r) { return r.json(); }).then(function(resp) {
       if (resp.error || !resp.data) {
         _ga4Cache = null;
         return null;

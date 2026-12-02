@@ -17,6 +17,13 @@ const TOTAL_RANGES = [
   { name: 'd90', startDate: '90daysAgo', endDate: 'yesterday' },
 ]
 
+// Same admin password check as api/admin-leads.ts (SHA-256 of the x-admin-token header).
+const PWD_HASH = 'bdb8ef9d9f9b64b5b74f75931e144f589f7b0ab405d3c77c3c773684e40d6c1b'
+
+function sha256(s: string) {
+  return crypto.createHash('sha256').update(s).digest('hex')
+}
+
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const GA4_BASE = 'https://analyticsdata.googleapis.com/v1beta/properties'
 const SCOPE = 'https://www.googleapis.com/auth/analytics.readonly'
@@ -189,12 +196,16 @@ async function siteStats(token: string, p: { id: string; name: string }) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600')
-  if (req.method === 'OPTIONS') return res.status(204).end()
+  // Admin-only data: never cache at the CDN, or an unauthenticated request
+  // could be served a copy fetched by a signed-in admin. admin.html is same-origin.
+  res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET') return res.status(405).end()
+
+  // Verify admin password
+  const token = (req.headers['x-admin-token'] as string) || ''
+  if (!token || sha256(token) !== PWD_HASH) {
+    return res.status(401).json({ error: 'Unauthorized', data: null })
+  }
 
   const sa = getServiceAccountKey()
   if (!sa) {
