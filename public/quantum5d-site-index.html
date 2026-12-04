@@ -733,9 +733,9 @@ document.addEventListener("click", function(e) {
   </a>
   <div class="nav-links">
     <a href="#applications">Applications</a><a href="/blog">Blog</a><a href="#services">Services</a><a href="/about">About</a><a href="/hub">Hub</a><a href="/security-and-trust">Security &amp; Trust</a>
-    <a class="btn btn-primary" href="#contact" style="padding:8px 18px;font-size:13px;border-radius:8px">Request a Briefing</a>
+    <a class="btn btn-primary" href="#contact" style="padding:8px 18px;font-size:13px;border-radius:8px">Ask a question</a>
   </div>
-  <a class="nav-mobile-cta" href="#contact">Request a Briefing</a>
+  <a class="nav-mobile-cta" href="#contact">Ask a question</a>
   <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('nav-open')" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
@@ -751,7 +751,7 @@ document.addEventListener("click", function(e) {
         <p class="lead ani ani-d2">Use cases, governance considerations, and working prototypes from someone who has run multi-site FQHC pharmacy operations.</p>
         <div class="hero-cta ani ani-d3">
           <a class="btn btn-primary" href="/applications" onclick="if(typeof trackEvent==='function')trackEvent('explore_applications_click')">Explore the applications →</a>
-          <a class="btn btn-ghost" href="#contact" onclick="if(typeof trackEvent==='function')trackEvent('hero_briefing_click')">Request a briefing</a>
+          <a class="btn btn-ghost" href="#contact" onclick="if(typeof trackEvent==='function')trackEvent('hero_briefing_click')">Ask a question</a>
         </div>
         <p class="v3-substantiate ani ani-d4"><b>15 applications</b> across coverage, compliance, governance, finance, and pharmacy operations</p>
       </div>
@@ -2016,20 +2016,6 @@ function val(id){var el=document.getElementById(id);return el?el.value.trim():''
     <button class="lc-btn" onclick="submitLc('exit')">Send me the free resources</button>
     <div class="lc-note" id="lc-exit-note"></div>
     <button class="lc-skip" onclick="closeLc('lcExit')">No thanks, just browsing</button>
-  </div>
-</div>
-
-<!-- Post-prototype educational CTA -->
-<div class="lc-overlay" id="lcProto" role="dialog" aria-modal="true">
-  <div class="lc-box">
-    <button class="lc-close" onclick="closeLc('lcProto')">&times;</button>
-    <h3>See how <span id="lcProtoName">this</span> could work at your organization?</h3>
-    <p class="lc-sub">Get a 15-minute walkthrough tailored to your FQHC or covered entity.</p>
-    <input id="lc-proto-email" type="email" placeholder="you@org.com">
-    <input id="lc-proto-name" type="text" placeholder="Name (optional)">
-    <button class="lc-btn" onclick="submitLc('proto')">Request a walkthrough</button>
-    <div class="lc-note" id="lc-proto-note"></div>
-    <button class="lc-skip" onclick="closeLc('lcProto')">Just exploring for now</button>
   </div>
 </div>
 
@@ -8614,13 +8600,10 @@ function trackQ5D(t,n,m){fetch("/api/track-event",{method:"POST",headers:{"Conte
 trackQ5D("page_view","homepage");
 var _origLP=window.launchProto;if(_origLP){window.launchProto=function(k){var p=(typeof PROTOS!=="undefined"&&PROTOS[k])?PROTOS[k]:{};trackQ5D("proto_launch",k,{title:p.title||k});if(typeof trackEvent==='function')trackEvent('prototype_launch',{app:k,name:p.title||k});_origLP(k);};}
 
-/* --- Lead capture: exit-intent + post-prototype CTA --- */
+/* --- Lead capture: exit-intent (free 340B tools) --- */
 (function(){
   var lcShown = JSON.parse(sessionStorage.getItem('q5d_lc_shown') || '{}');
   var pageStart = Date.now();
-  var protoOpenAt = 0;
-  var lastProtoTitle = '';
-  var lastProtoKey = '';
 
   window.closeLc = function(id) {
     document.getElementById(id).classList.remove('open');
@@ -8641,10 +8624,8 @@ var _origLP=window.launchProto;if(_origLP){window.launchProto=function(k){var p=
       return;
     }
 
-    var source = type === 'exit' ? 'exit-intent' : 'proto-cta-' + lastProtoKey;
-    var msg = type === 'exit'
-      ? 'Exit-intent capture — visitor spent ' + Math.round((Date.now() - pageStart) / 1000) + 's on page'
-      : 'Post-prototype CTA — viewed ' + lastProtoTitle + ' prototype';
+    var source = 'exit-intent';
+    var msg = 'Exit-intent capture — visitor spent ' + Math.round((Date.now() - pageStart) / 1000) + 's on page';
 
     note.textContent = 'Sending...';
     note.style.color = '';
@@ -8655,11 +8636,11 @@ var _origLP=window.launchProto;if(_origLP){window.launchProto=function(k){var p=
       body: JSON.stringify({name: name || 'Lead capture', organization: '', email: email, message: msg, source: source})
     }).then(function(r) { return r.json(); }).then(function(d) {
       note.style.color = '#2E9E6B';
-      note.textContent = type === 'exit' ? 'Check your inbox — your 3 tools are on the way!' : 'Got it — check your inbox!';
+      note.textContent = 'Check your inbox — your 3 tools are on the way!';
       trackQ5D('lead_capture', source, {email_domain: email.split('@')[1]});
       document.getElementById(prefix + '-email').value = '';
       document.getElementById(prefix + '-name').value = '';
-      setTimeout(function() { closeLc(type === 'exit' ? 'lcExit' : 'lcProto'); }, 2000);
+      setTimeout(function() { closeLc('lcExit'); }, 2000);
     }).catch(function() {
       note.textContent = 'Network error — please try again.';
       note.style.color = '#D9534F';
@@ -8722,34 +8703,6 @@ var _origLP=window.launchProto;if(_origLP){window.launchProto=function(k){var p=
   }
   document.addEventListener('touchstart', function(e) { lastTouchY = e.touches[0].clientY; });
   document.addEventListener('touchmove', onTouchMove);
-
-  // Post-prototype CTA: fires when closing a proto after 5s+ inside it
-  var _origClose = window.closeProto;
-  window.closeProto = function() {
-    var timeInProto = protoOpenAt ? (Date.now() - protoOpenAt) / 1000 : 0;
-    if (_origClose) _origClose();
-    protoOpenAt = 0;
-    if (timeInProto >= 5 && !lcShown.lcProto && lastProtoTitle) {
-      document.getElementById('lcProtoName').textContent = lastProtoTitle;
-      setTimeout(function() {
-        document.getElementById('lcProto').classList.add('open');
-        document.body.style.overflow = 'hidden';
-        lcShown.lcProto = true;
-        sessionStorage.setItem('q5d_lc_shown', JSON.stringify(lcShown));
-        trackQ5D('lead_capture_shown', 'proto-cta-' + lastProtoKey);
-      }, 300);
-    }
-  };
-
-  // Track when proto opens
-  var _origLaunch2 = window.launchProto;
-  window.launchProto = function(k) {
-    protoOpenAt = Date.now();
-    var p = (typeof PROTOS !== 'undefined' && PROTOS[k]) ? PROTOS[k] : {};
-    lastProtoTitle = p.title || k;
-    lastProtoKey = k;
-    if (_origLaunch2) _origLaunch2(k);
-  };
 })();
 
 /* --- Engagement tracking: time on page, scroll depth, active time --- */

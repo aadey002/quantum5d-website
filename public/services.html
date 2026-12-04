@@ -52,6 +52,13 @@ body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;background:var(--pap
 .service-card h3{font-family:'Newsreader',Georgia,serif;font-size:20px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.3}
 .service-card p{font-size:14px;color:var(--muted);line-height:1.65}
 
+/* Ways to work together */
+.way{padding:8px 0 48px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.way-head{max-width:720px;margin-bottom:20px}
+.way-head h2{font-family:'Newsreader',Georgia,serif;font-size:28px;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:8px}
+.way-head p{font-size:16px;color:var(--muted);line-height:1.65}
+.way .services-grid{padding:0 0 24px;grid-template-columns:repeat(3,1fr)}
+
 /* Who we serve */
 .serve{text-align:center;padding:32px 0 48px;font-size:15px;color:var(--muted)}
 .serve strong{color:var(--ink)}
@@ -71,6 +78,8 @@ footer{padding:32px 0;border-top:1px solid var(--line);margin-top:60px}
   .nav-toggle{display:block}
   .hero h1{font-size:30px}
   .services-grid{grid-template-columns:1fr}
+  .way-head h2{font-size:24px}
+  .way .services-grid{grid-template-columns:1fr}
   .foot-in{flex-direction:column;gap:8px;text-align:center}
 }
 </style>
@@ -89,7 +98,7 @@ footer{padding:32px 0;border-top:1px solid var(--line);margin-top:60px}
     <a href="/roadmap">Roadmap</a>
     <a href="/hub">Hub</a>
     <a href="/security-and-trust">Security &amp; Trust</a>
-    <a class="btn btn-primary" href="/#contact">Request an Educational Briefing</a>
+    <a class="btn btn-primary" href="/#contact">Ask a question</a>
   </div>
   <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('nav-open')" aria-label="Menu">
     <span></span><span></span><span></span>
@@ -103,38 +112,63 @@ footer{padding:32px 0;border-top:1px solid var(--line);margin-top:60px}
 </section>
 
 <div class="wrap">
-  <div class="services-grid">
-    <div class="service-card">
-      <div class="service-num">01</div>
-      <h3>340B program optimization</h3>
-      <p>Program structure, capture strategy, contract-pharmacy and in-house dispensing, audit readiness, and savings recovery.</p>
+  <!-- Way 1: Talk or workshop -->
+  <section class="way" id="talk">
+    <div class="way-head">
+      <div class="service-num">Way 1</div>
+      <h2>A talk or workshop</h2>
+      <p>For boards, leadership teams, and conferences. Plain-language sessions on 340B, FQHC pharmacy operations, and AI in pharmacy.</p>
     </div>
-    <div class="service-card">
-      <div class="service-num">02</div>
-      <h3>Regulatory &amp; compliance</h3>
-      <p>HRSA OSV readiness, OIG/AKS-compliant program design, board governance, and the audit-ready scaffolding to back it.</p>
+    <a class="btn btn-primary" href="/#contact">Ask a question</a>
+  </section>
+
+  <!-- Way 2: Second-opinion review -->
+  <section class="way" id="review">
+    <div class="way-head">
+      <div class="service-num">Way 2</div>
+      <h2>A second-opinion review</h2>
+      <p>A fresh look at a program, a compliance question, or a workflow you are weighing.</p>
     </div>
-    <div class="service-card">
-      <div class="service-num">03</div>
-      <h3>Pharmacy management</h3>
-      <p>Operations for covered entities, contract pharmacies, and independents &mdash; workflow, specialty pharmacy, and payer strategy.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <h3>340B program optimization</h3>
+        <p>Program structure, capture strategy, contract-pharmacy and in-house dispensing, audit readiness, and savings recovery.</p>
+      </div>
+      <div class="service-card">
+        <h3>Regulatory &amp; compliance</h3>
+        <p>HRSA OSV readiness, OIG/AKS-compliant program design, board governance, and the audit-ready scaffolding to back it.</p>
+      </div>
+      <div class="service-card">
+        <h3>Future implementation requirements &amp; AI workflow design</h3>
+        <p>From workflow problem to working prototype &mdash; designed for evaluation with proposed methodology, not yet validated.</p>
+      </div>
     </div>
-    <div class="service-card">
-      <div class="service-num">04</div>
-      <h3>Future implementation requirements &amp; AI workflow design</h3>
-      <p>From workflow problem to working prototype &mdash; designed for evaluation with proposed methodology, not yet validated.</p>
+    <a class="btn btn-primary" href="/#contact">Ask a question</a>
+  </section>
+
+  <!-- Way 3: Fractional pharmacy leadership -->
+  <section class="way" id="fractional">
+    <div class="way-head">
+      <div class="service-num">Way 3</div>
+      <h2>Fractional pharmacy leadership</h2>
+      <p>Ongoing pharmacy leadership, part-time.</p>
     </div>
-    <div class="service-card">
-      <div class="service-num">05</div>
-      <h3>Medicaid &amp; clinical billing enablement</h3>
-      <p>Get pharmacists enrolled and billing for clinical services &mdash; playbooks, CPT mapping, and rollout support.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <h3>Fractional pharmacy leadership</h3>
+        <p>Executive pharmacy guidance on a fractional basis for organizations not ready for a full-time CPO.</p>
+      </div>
+      <div class="service-card">
+        <h3>Pharmacy management</h3>
+        <p>Operations for covered entities, contract pharmacies, and independents &mdash; workflow, specialty pharmacy, and payer strategy.</p>
+      </div>
+      <div class="service-card">
+        <h3>Medicaid &amp; clinical billing enablement</h3>
+        <p>Get pharmacists enrolled and billing for clinical services &mdash; playbooks, CPT mapping, and rollout support.</p>
+      </div>
     </div>
-    <div class="service-card">
-      <div class="service-num">06</div>
-      <h3>Fractional pharmacy leadership</h3>
-      <p>Executive pharmacy guidance on a fractional basis for organizations not ready for a full-time CPO.</p>
-    </div>
-  </div>
+    <a class="btn btn-primary" href="/#contact">Ask a question</a>
+  </section>
 
   <div class="serve">
     Serving: <strong>FQHCs and covered entities</strong>, <strong>contract pharmacies</strong>, and <strong>independent pharmacy organizations</strong> &mdash; nationwide.
@@ -142,7 +176,7 @@ footer{padding:32px 0;border-top:1px solid var(--line);margin-top:60px}
 
   <div class="cta-section">
     <h2>Ready to discuss how these services can support your organization?</h2>
-    <a class="btn btn-primary" href="/#contact">Request an Educational Briefing &rarr;</a>
+    <a class="btn btn-primary" href="/#contact">Ask a question &rarr;</a>
   </div>
 </div>
 

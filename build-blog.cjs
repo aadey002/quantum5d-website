@@ -287,6 +287,37 @@ function listingCss() {
   ].join('\n');
 }
 
+// ── End-of-post author box ─────────────────────────────────────────
+// Low-key ways to reach out: ask a question, pass the post on, or subscribe.
+function authorBoxHtml(post) {
+  var url = SITE + '/blog/' + post.slug;
+  var mailto = 'mailto:?subject=' + encodeURIComponent(post.title)
+    + '&body=' + encodeURIComponent('I thought you might find this useful:\n\n' + post.title + '\n' + url);
+  return '<aside class="author-box" aria-label="About the author">\n'
+    + '<img class="ab-photo" src="/images/dr-oriaifo.jpeg" alt="Dr. Adetoro Oriaifo" width="72" height="72" loading="lazy">\n'
+    + '<div class="ab-body">\n'
+    + '<p class="ab-name">Dr. Adetoro Oriaifo, PharmD</p>\n'
+    + '<p class="ab-line">Chief Pharmacy Officer at an FQHC, 340B ACE, and founder of Quantum5D.ai.</p>\n'
+    + '<p class="ab-links"><a href="/#contact">Ask me a question</a><span aria-hidden="true">&middot;</span><a href="' + esc(mailto) + '">Send this to a colleague</a></p>\n'
+    + '<div class="ab-nl">\n'
+    + '<label for="ab-nl-email">Get the monthly newsletter on 340B, coverage, and pharmacy operations.</label>\n'
+    + '<div class="ab-nl-row"><input id="ab-nl-email" type="email" placeholder="you@org.com" autocomplete="email">'
+    + '<button type="button" onclick="abSubscribe()">Subscribe</button></div>\n'
+    + '<div style="position:absolute;left:-9999px;height:0;overflow:hidden" aria-hidden="true"><input id="ab-nl-hp" type="text" tabindex="-1" autocomplete="off"></div>\n'
+    + '<div class="ab-nl-note" id="ab-nl-note" role="status" aria-live="polite"></div>\n'
+    + '</div>\n'
+    + '</div>\n'
+    + '</aside>\n'
+    + '<script>function abSubscribe(){var hp=document.getElementById("ab-nl-hp");if(hp&&hp.value)return;'
+    + 'var e=document.getElementById("ab-nl-email").value.trim(),n=document.getElementById("ab-nl-note");'
+    + 'if(!e||e.indexOf("@")<1){n.style.color="#B42318";n.textContent="Please enter a valid email.";return;}'
+    + 'n.style.color="";n.textContent="Subscribing...";'
+    + 'fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e,source:"newsletter"})})'
+    + '.then(function(r){return r.json();}).then(function(d){if(d.success){n.style.color="#067647";n.textContent=d.message||"Check your email to confirm your subscription.";document.getElementById("ab-nl-email").value="";}'
+    + 'else{n.style.color="#B42318";n.textContent=d.error||"Something went wrong. Please try again.";}})'
+    + '.catch(function(){n.style.color="#B42318";n.textContent="Network error. Please try again.";});}</script>\n';
+}
+
 // ── Individual post page ───────────────────────────────────────────
 function buildPostPage(post, sequence) {
   var title = post.seo_title || post.title;
@@ -356,6 +387,7 @@ function buildPostPage(post, sequence) {
     + '\n</div>\n'
     + (tagHtml ? '<div class="post-tags">' + tagHtml + '</div>' : '')
     + '</article>\n'
+    + authorBoxHtml(post)
     + '</main>\n'
     + footerHtml() + '\n'
     + '<script>(function(){fetch("/api/track-view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({post_id:' + post.id + ',slug:"' + esc(post.slug) + '"})}).catch(function(){});})()</script>\n'
@@ -393,6 +425,25 @@ function postCss() {
     '',
     '.post-tags{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}',
     '.tag{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--paper);color:var(--muted);border:1px solid var(--line)}',
+    '',
+    '/* Author box */',
+    '.author-box{margin-top:40px;padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:14px;display:flex;gap:18px;align-items:flex-start}',
+    '.ab-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center top;flex-shrink:0;border:2px solid #fff}',
+    '.ab-body{flex:1;min-width:0}',
+    '.ab-name{font-family:"Newsreader",Georgia,serif;font-size:19px;font-weight:600;color:var(--ink)}',
+    '.ab-line{font-size:14px;color:var(--muted);margin-top:2px}',
+    '.ab-links{margin-top:12px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}',
+    '.ab-links a{color:var(--purple);font-weight:600}',
+    '.ab-links a:hover{text-decoration:underline}',
+    '.ab-links span{color:var(--purple-soft)}',
+    '.ab-nl{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}',
+    '.ab-nl label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}',
+    '.ab-nl-row{display:flex;gap:8px;max-width:420px}',
+    '.ab-nl-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fff}',
+    '.ab-nl-row button{background:var(--purple);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}',
+    '.ab-nl-row button:hover{background:var(--purple-deep)}',
+    '.ab-nl-note{font-size:12px;margin-top:6px;min-height:16px}',
+    '@media(max-width:560px){.author-box{flex-direction:column;align-items:stretch;padding:20px}.ab-links span{display:none}}',
   ].join('\n');
 }
 
