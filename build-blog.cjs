@@ -94,7 +94,7 @@ function ga4Snippet(pageType, postData) {
       + '}';
   }
 
-  tag += ');</script>';
+  tag += ');</script>\n' + '<script src="/js/q5d-events.js" defer></script>';
   return tag;
 }
 
@@ -313,7 +313,7 @@ function authorBoxHtml(post) {
     + 'if(!e||e.indexOf("@")<1){n.style.color="#B42318";n.textContent="Please enter a valid email.";return;}'
     + 'n.style.color="";n.textContent="Subscribing...";'
     + 'fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e,source:"newsletter"})})'
-    + '.then(function(r){return r.json();}).then(function(d){if(d.success){n.style.color="#067647";n.textContent=d.message||"Check your email to confirm your subscription.";document.getElementById("ab-nl-email").value="";}'
+    + '.then(function(r){return r.json();}).then(function(d){if(d.success){n.style.color="#067647";n.textContent=d.message||"Check your email to confirm your subscription.";document.getElementById("ab-nl-email").value="";if(typeof q5dEvent==="function")q5dEvent("newsletter_signup",{form:"blog_author_box"});}'
     + 'else{n.style.color="#B42318";n.textContent=d.error||"Something went wrong. Please try again.";}})'
     + '.catch(function(){n.style.color="#B42318";n.textContent="Network error. Please try again.";});}</script>\n';
 }

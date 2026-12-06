@@ -47,6 +47,21 @@ header .logout:hover{background:rgba(255,255,255,.1)}
 
 /* Content */
 .content{padding:24px;max-width:1360px;margin:0 auto}
+/* Engagement tab (Q5D colors) */
+.eng-intro{font-size:13px;color:#111827;margin-bottom:16px;line-height:1.5}
+.eng-intro button{margin-left:8px;padding:6px 14px;background:#9333EA;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.eng-intro button:hover{background:#581C87}
+.eng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.eng-card{background:#fff;border:1px solid #e9d5ff;border-top:4px solid #9333EA;border-radius:10px;padding:18px 20px;color:#111827}
+.eng-card h3{font-family:'Inter',sans-serif;font-size:16px;font-weight:700;color:#581C87;margin-bottom:12px}
+.eng-card h4{font-size:12px;font-weight:700;color:#581C87;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+.eng-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:4px 0;border-bottom:1px solid #f3e8ff}
+.eng-row:last-child{border-bottom:none}
+.eng-row b{font-family:'IBM Plex Mono',monospace;color:#111827}
+.eng-row .eng-prev{font-family:'IBM Plex Mono',monospace;color:#6b7280;font-size:12px;font-weight:400}
+.eng-na{font-size:13px;color:#6b7280;font-style:italic;padding:4px 0}
+.eng-note{font-size:12px;color:#6b7280;margin-top:8px;line-height:1.4}
+.eng-page{font-size:12px;word-break:break-all}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
 
@@ -180,6 +195,7 @@ tr:hover{background:#f9f8fd}
     <button data-tab="exploration">Applied Exploration</button>
     <button data-tab="community">Community Engagement</button>
     <button data-tab="intelligence">Content Intelligence</button>
+    <button data-tab="engagement">Engagement</button>
   </div>
 
   <div class="content">
@@ -456,6 +472,16 @@ tr:hover{background:#f9f8fd}
       </div>
     </div>
 
+    <!-- ==================== TAB 6: ENGAGEMENT ==================== -->
+    <div class="tab-panel" id="panel-engagement">
+      <div class="eng-intro">
+        All three sites, last 30 days (to yesterday). The number in brackets is the 30 days before that. Counts only, no names or emails.
+        <button type="button" id="engRefresh">Refresh</button>
+        <span id="engFresh" class="mono" style="color:#6b7280;font-size:12px;margin-left:8px"></span>
+      </div>
+      <div id="engBody"><div class="loading"><div class="spinner"></div><div>Loading...</div></div></div>
+    </div>
+
   </div>
 </div>
 
@@ -514,6 +540,9 @@ tr:hover{background:#f9f8fd}
     document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
     e.target.classList.add('active');
     document.getElementById('panel-' + e.target.dataset.tab).classList.add('active');
+    var isEng = e.target.dataset.tab === 'engagement';
+    document.getElementById('gaSitePicker').style.display = isEng ? 'none' : '';
+    if (isEng && !_engLoaded) loadEngagement();
   });
 
   // ============ DATE RANGE SELECTORS ============
@@ -715,6 +744,112 @@ tr:hover{background:#f9f8fd}
     });
   });
   setGaSiteLabels();
+
+  // ============ TAB 6: ENGAGEMENT ============
+  // Loaded when the tab is opened or Refresh is clicked (not on the 60-second timer).
+  var _engLoaded = false;
+  var ENG_EVENTS = [
+    ['ask_question_click', 'Ask a question clicks'],
+    ['invite_to_speak_click', 'Invite me to speak clicks'],
+    ['newsletter_signup', 'Newsletter sign-ups'],
+    ['share_click', 'Send to a colleague clicks']
+  ];
+
+  function engNum(n) { return (typeof n === 'number' && isFinite(n)) ? n.toLocaleString() : 'not available'; }
+  function engTime(sec) {
+    if (typeof sec !== 'number' || !isFinite(sec)) return 'not available';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+  }
+  function engRow(label, cur, prev) {
+    var html = '<div class="eng-row"><span>' + escHtml(label) + '</span><b>' + escHtml(cur);
+    if (prev !== undefined && prev !== null) html += ' <span class="eng-prev">(' + escHtml(prev) + ')</span>';
+    return html + '</b></div>';
+  }
+  function engNA(what) { return '<div class="eng-na">' + escHtml(what) + ': not available</div>'; }
+
+  function engSiteCard(site, ache) {
+    var html = '<div class="eng-card"><h3>' + escHtml(site.name) + '</h3>';
+    var g = site.ga4 || { error: 'missing' };
+    html += '<h4>Visitors</h4>';
+    if (g.error) {
+      html += engNA('Google Analytics numbers');
+    } else {
+      html += engRow('New visitors', engNum(g.new_users.cur), engNum(g.new_users.prev));
+      html += engRow('Returning visitors', engNum(g.returning_users.cur), engNum(g.returning_users.prev));
+      html += engRow('Average time engaged per visitor', engTime(g.avg_engagement_seconds.cur), engTime(g.avg_engagement_seconds.prev));
+      html += engRow('Visits from LinkedIn', engNum(g.linkedin_sessions.cur), engNum(g.linkedin_sessions.prev));
+      html += '<h4>Button clicks</h4>';
+      ENG_EVENTS.forEach(function(ev) {
+        var c = g.expert_events[ev[0]] || { cur: 0, prev: 0 };
+        html += engRow(ev[1], engNum(c.cur), engNum(c.prev));
+      });
+      html += '<h4>Most-read blog posts</h4>';
+      if (!g.top_blog_pages.length) {
+        html += '<div class="eng-na">No blog page views in the last 30 days</div>';
+      } else {
+        g.top_blog_pages.forEach(function(p) {
+          html += '<div class="eng-row"><span class="eng-page">' + escHtml(p.path) + '</span><b>' + engNum(p.views) + '</b></div>';
+        });
+      }
+    }
+    if (site.subscribers) {
+      var sb = site.subscribers;
+      html += '<h4>Newsletter subscribers</h4>';
+      if (sb.error) {
+        html += engNA('Subscriber counts');
+      } else {
+        html += engRow('Active subscribers', engNum(sb.active));
+        html += engRow('New in the last 30 days', engNum(sb.new_30d));
+        if (sb.awaiting_confirmation) html += engRow('Signed up, never confirmed', engNum(sb.awaiting_confirmation));
+        if (sb.unsubscribed) html += engRow('Unsubscribed', engNum(sb.unsubscribed));
+        html += engRow('Likely bots (not counted above)', engNum(sb.likely_bots));
+      }
+    }
+    if (ache !== undefined) {
+      html += '<h4>Members</h4>';
+      if (!ache || ache.error) {
+        html += engNA('Member counts');
+      } else {
+        html += engRow('Paying members', engNum(ache.paying_members));
+        html += engRow('New sign-ups', engNum(ache.signups_30d), engNum(ache.signups_prev_30d));
+        if (ache.paying_members_period_end_passed) {
+          html += '<div class="eng-note">' + engNum(ache.paying_members_period_end_passed) + ' paying member(s) show a billing period that has already ended. PayPal may not have updated the date; check PayPal.</div>';
+        }
+      }
+    }
+    return html + '</div>';
+  }
+
+  function loadEngagement() {
+    _engLoaded = true;
+    var body = document.getElementById('engBody');
+    body.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading...</div></div>';
+    fetch('/api/engagement-stats', {
+      headers: { 'x-admin-token': sessionStorage.getItem('q5d_auth') || '' }
+    }).then(function(r) {
+      if (!r.ok) throw new Error('engagement-stats ' + r.status);
+      return r.json();
+    }).then(function(d) {
+      var html = '<div class="eng-grid">';
+      (d.sites || []).forEach(function(site) {
+        html += engSiteCard(site, site.name === 'ACHE Study Smart' ? d.ache : undefined);
+      });
+      html += '</div>';
+      var unk = d.subscribers_site_unknown;
+      if (unk && (unk.likely_bots || unk.active)) {
+        html += '<div class="eng-note">Also in the subscriber list with no site recorded: ' + engNum(unk.likely_bots) + ' likely bots';
+        if (unk.active) html += ' and ' + engNum(unk.active) + ' active subscribers';
+        html += '.</div>';
+      }
+      html += '<div class="eng-note">Likely bot rule: ' + escHtml(d.bot_rule || '') + ' Button clicks are tracked on quantum5d.ai only, starting Dec 6, 2026.</div>';
+      body.innerHTML = html;
+      document.getElementById('engFresh').textContent = 'Refreshed ' + freshTs();
+    }).catch(function() {
+      body.innerHTML = engNA('Engagement numbers');
+    });
+  }
+  document.getElementById('engRefresh').addEventListener('click', loadEngagement);
 
   // ============ LOAD ALL ============
   function loadAll() {

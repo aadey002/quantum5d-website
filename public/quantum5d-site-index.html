@@ -698,6 +698,7 @@ div[style*="Built by an FQHC executive"]{background:var(--paper)!important;borde
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VVH09H9BLM"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-VVH09H9BLM");</script>
+<script src="/js/q5d-events.js" defer></script>
 <script>
 /* GA4 custom event tracking with dev safeguard */
 (function(){
@@ -1335,7 +1336,7 @@ function nlSubscribe(){
   if(!email||email.indexOf('@')<1){note.style.color='#F87171';note.textContent='Please enter a valid email.';return;}
   note.style.color='#CFCAE6';note.textContent='Subscribing...';
   fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})}).then(function(r){return r.json();}).then(function(d){
-    if(d.success){note.style.color='#34D399';note.textContent=d.message||'Check your email to confirm your subscription.';document.getElementById('nl-email').value='';if(typeof trackQ5D==='function')trackQ5D('newsletter_subscribe','inline',{email_domain:email.split('@')[1]});}
+    if(d.success){note.style.color='#34D399';note.textContent=d.message||'Check your email to confirm your subscription.';document.getElementById('nl-email').value='';if(typeof q5dEvent==='function')q5dEvent('newsletter_signup',{form:'homepage'});if(typeof trackQ5D==='function')trackQ5D('newsletter_subscribe','inline',{email_domain:email.split('@')[1]});}
     else{note.style.color='#F87171';note.textContent=d.error||'Something went wrong. Please try again.';}
   }).catch(function(){note.style.color='#F87171';note.textContent='Network error — please try again.';});
 }
