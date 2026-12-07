@@ -4,7 +4,8 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "crons": [
-    { "path": "/api/newsletter-send", "schedule": "0 14 1 * *" }
+    { "path": "/api/newsletter-send", "schedule": "0 14 1 * *" },
+    { "path": "/api/confirm-fail-alert", "schedule": "0 13 * * *" }
   ],
   "redirects": [
     {
