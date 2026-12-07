@@ -780,7 +780,7 @@ tr:hover{background:#f9f8fd}
   }
   function engNA(what) { return '<div class="eng-na">' + escHtml(what) + ': not available</div>'; }
 
-  function engSiteCard(site, ache) {
+  function engSiteCard(site, ache, cf) {
     var html = '<div class="eng-card"><h3>' + escHtml(site.name) + '</h3>';
     var g = site.ga4 || { error: 'missing' };
     html += '<h4>Visitors</h4>';
@@ -817,6 +817,15 @@ tr:hover{background:#f9f8fd}
         if (sb.awaiting_confirmation) html += engRow('Signed up, never confirmed', engNum(sb.awaiting_confirmation));
         if (sb.unsubscribed) html += engRow('Unsubscribed', engNum(sb.unsubscribed));
         html += engRow('Likely bots (not counted above)', engNum(sb.likely_bots));
+      }
+      if (cf !== undefined) {
+        if (!cf || cf.error) {
+          html += engNA('Confirm emails failed');
+        } else {
+          var cr = cf.in_range || {};
+          html += engRow('Confirm emails failed', engNum(cr.cur), engNum(cr.prev));
+          html += engRow('Latest failed confirm email', cf.latest_date ? engDate(cf.latest_date) : 'none');
+        }
       }
     }
     if (ache !== undefined) {
@@ -865,7 +874,8 @@ tr:hover{background:#f9f8fd}
       document.getElementById('engRangeText').textContent = engRangeText(d);
       var html = '<div class="eng-grid">';
       (d.sites || []).forEach(function(site) {
-        html += engSiteCard(site, site.name === 'ACHE Study Smart' ? d.ache : undefined);
+        html += engSiteCard(site, site.name === 'ACHE Study Smart' ? d.ache : undefined,
+          site.name === 'quantum5d.ai' ? d.confirm_emails_failed : undefined);
       });
       html += '</div>';
       var unk = d.subscribers_site_unknown;

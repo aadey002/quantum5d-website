@@ -219,6 +219,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
+  // Saves a failed confirm send on this sign-up's own lead row (matched by email and its
+  // one-time token), so the failure outlives Vercel's logs. Never throws.
+  async function recordConfirmFailure(status: string, errName: string): Promise<void> {
+    if (!supabaseKey) return
+    try {
+      const upd = await fetch(
+        supabaseUrl + '/rest/v1/leads?email=eq.' + encodeURIComponent(cleanEmail)
+          + '&source=eq.newsletter&message=eq.' + encodeURIComponent('confirm:' + token),
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: supabaseKey,
+            Authorization: 'Bearer ' + supabaseKey,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({
+            confirm_email_failed_at: new Date().toISOString(),
+            confirm_email_error: (status + ' ' + errName).slice(0, 100),
+          }),
+        }
+      )
+      if (!upd.ok) console.error('CONFIRM_EMAIL_FAILED_RECORD_FAILED status=' + upd.status)
+    } catch (e) {
+      console.error('CONFIRM_EMAIL_FAILED_RECORD_FAILED status=none error=' + (e instanceof Error ? e.name : 'unknown'))
+    }
+  }
+
   // 3. Send confirmation email via Resend
   if (resendKey) {
     try {
@@ -255,10 +283,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           if (errBody && typeof errBody.name === 'string') errName = errBody.name
         } catch (_) { /* body was not JSON */ }
         console.error('CONFIRM_EMAIL_FAILED status=' + sendRes.status + ' error=' + errName + ' domain=' + (cleanEmail.split('@')[1] || 'unknown'))
+        await recordConfirmFailure(String(sendRes.status), errName)
       }
     } catch (e) {
       const errName = e instanceof Error ? e.name : 'unknown'
       console.error('CONFIRM_EMAIL_FAILED status=none error=' + errName + ' domain=' + (cleanEmail.split('@')[1] || 'unknown'))
+      await recordConfirmFailure('none', errName)
     }
   }
 

@@ -275,6 +275,35 @@ async function subscriberCounts(per: Periods) {
   return out
 }
 
+// Failed newsletter confirm emails (quantum5d.ai double opt-in), saved on the lead row by
+// api/subscribe.ts. Counts in the chosen range and the one before, plus the latest one's
+// Eastern date. Reads only the timestamp column: no names or emails.
+async function confirmFailures(per: Periods) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!key) throw new Error('Server misconfigured')
+  const r = await fetch(
+    SB_URL + '/rest/v1/leads?source=eq.newsletter&confirm_email_failed_at=not.is.null&select=confirm_email_failed_at&limit=100000',
+    { headers: { apikey: key, Authorization: 'Bearer ' + key } },
+  )
+  if (!r.ok) throw new Error('Supabase ' + r.status)
+  const rows: Array<{ confirm_email_failed_at: string }> = await r.json()
+  const curFrom = etDayStart(per.cur.start)
+  const curTo = etDayStart(addDays(per.cur.end, 1))
+  const prevFrom = etDayStart(per.prev.start)
+  const prevTo = etDayStart(addDays(per.prev.end, 1))
+  let cur = 0
+  let prev = 0
+  let latest = 0
+  for (const row of rows) {
+    const t = Date.parse(row.confirm_email_failed_at)
+    if (!isFinite(t)) continue
+    if (t > latest) latest = t
+    if (t >= curFrom && t < curTo) cur++
+    else if (t >= prevFrom && t < prevTo) prev++
+  }
+  return { error: null, in_range: { cur, prev }, latest_date: latest ? etToday(latest) : null }
+}
+
 // ---------------- ACHE Study Smart (counts-only edge function) ----------------
 async function acheCounts(adminToken: string, range: string) {
   const r = await fetch(ACHE_COUNTS_URL + '?range=' + encodeURIComponent(range), { headers: { 'x-admin-token': adminToken } })
@@ -314,10 +343,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     (token) => Promise.all(PROPERTIES.map((p) => ga4Site(token, p.id, per).catch((e) => ({ error: errMsg(e) })))),
     (e) => PROPERTIES.map(() => ({ error: errMsg(e) })),
   )
-  const [ga, subs, ache] = await Promise.all([
+  const [ga, subs, ache, confirmFailed] = await Promise.all([
     gaPromise,
     subscriberCounts(per).catch((e) => ({ error: errMsg(e) })),
     acheCounts(adminToken, range).catch((e) => ({ error: errMsg(e) })),
+    confirmFailures(per).catch((e) => ({ error: errMsg(e) })),
   ])
 
   const subsError = 'error' in subs ? (subs.error as string) : null
@@ -336,6 +366,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       subscribers: p.name === 'ACHE Study Smart' ? null : subsFor(p.name),
     })),
     subscribers_site_unknown: subsError ? null : (subs as Record<string, object>).unknown,
+    confirm_emails_failed: confirmFailed,
     ache: ache,
   })
 }
