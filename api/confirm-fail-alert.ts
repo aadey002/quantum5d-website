@@ -47,7 +47,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sbUrl = process.env.SUPABASE_URL || SB_URL_DEFAULT
   const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   const resendKey = process.env.RESEND_API_KEY || ''
-  const adminEmail = process.env.ADMIN_EMAIL || ''
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim()
   if (!sbKey || !resendKey || !adminEmail) return res.status(500).json({ error: 'Missing configuration' })
 
   const test = req.query.test === '1'
