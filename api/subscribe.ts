@@ -236,7 +236,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         + 'Quantum 5D Consulting, LLC</p>'
         + '</body></html>'
 
-      await fetch('https://api.resend.com/emails', {
+      const sendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -247,8 +247,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           reply_to: 'info@quantum5dconsulting.com',
         }),
       })
+      if (!sendRes.ok) {
+        // Log the Resend error name and HTTP status, and the email domain only (never the full address).
+        let errName = 'unknown'
+        try {
+          const errBody = await sendRes.json()
+          if (errBody && typeof errBody.name === 'string') errName = errBody.name
+        } catch (_) { /* body was not JSON */ }
+        console.error('CONFIRM_EMAIL_FAILED status=' + sendRes.status + ' error=' + errName + ' domain=' + (cleanEmail.split('@')[1] || 'unknown'))
+      }
     } catch (e) {
-      console.error('Confirmation email error:', e)
+      const errName = e instanceof Error ? e.name : 'unknown'
+      console.error('CONFIRM_EMAIL_FAILED status=none error=' + errName + ' domain=' + (cleanEmail.split('@')[1] || 'unknown'))
     }
   }
 
