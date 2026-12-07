@@ -17,15 +17,63 @@ const PROPERTIES = [
   { id: '526612193', name: 'ACHE Study Smart' },
 ]
 
-const RANGES = [
-  { name: 'cur', startDate: '30daysAgo', endDate: 'yesterday' },
-  { name: 'prev', startDate: '60daysAgo', endDate: '31daysAgo' },
-]
-
 // GA4 events counted as "expert clicks" (sent by public/js/q5d-events.js on quantum5d.ai).
 const EXPERT_EVENTS = ['ask_question_click', 'invite_to_speak_click', 'newsletter_signup', 'share_click']
 
 const DAY = 86400000
+
+// ---------------- Date range ----------------
+// ?range=7d | 30d (default) | 90d | ytd. Anything else is refused (400).
+// Whole days in US Eastern time ending yesterday; "prev" is the same number of
+// days just before. Same rule as the ACHE admin-engagement-counts function.
+const TZ = 'America/New_York'
+const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 }
+const RANGE_NAMES = ['7d', '30d', '90d', 'ytd']
+const RANGE_LABELS: Record<string, string> = {
+  '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', ytd: 'Year to date',
+}
+
+function etToday(now: number): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now))
+}
+function addDays(d: string, n: number): string {
+  return new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10)
+}
+function tzOffsetMs(t: number): number {
+  const p: Record<string, string> = {}
+  for (const x of new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(t))) p[x.type] = x.value
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t
+}
+// Start of an Eastern calendar day, as a UTC instant.
+function etDayStart(d: string): number {
+  return Date.parse(d + 'T00:00:00Z') - tzOffsetMs(Date.parse(d + 'T12:00:00Z'))
+}
+type Periods = { days: number; cur: { start: string; end: string }; prev: { start: string; end: string } }
+function rangePeriods(range: string, now: number): Periods {
+  const today = etToday(now)
+  const yesterday = addDays(today, -1)
+  let start: string, end: string
+  if (range === 'ytd') {
+    start = today.slice(0, 4) + '-01-01'
+    end = yesterday < start ? today : yesterday
+  } else {
+    end = yesterday
+    start = addDays(end, -(RANGE_DAYS[range] - 1))
+  }
+  const days = Math.round((Date.parse(end) - Date.parse(start)) / DAY) + 1
+  const prevEnd = addDays(start, -1)
+  const prevStart = addDays(prevEnd, -(days - 1))
+  return { days, cur: { start, end }, prev: { start: prevStart, end: prevEnd } }
+}
+function gaRanges(p: Periods) {
+  return [
+    { name: 'cur', startDate: p.cur.start, endDate: p.cur.end },
+    { name: 'prev', startDate: p.prev.start, endDate: p.prev.end },
+  ]
+}
 
 function sha256(s: string) {
   return crypto.createHash('sha256').update(s).digest('hex')
@@ -100,7 +148,8 @@ function byRange(rep: GAReport, metricIndex: number, filter?: (dims: Record<stri
   return out
 }
 
-async function ga4Site(token: string, propertyId: string) {
+async function ga4Site(token: string, propertyId: string, per: Periods) {
+  const RANGES = gaRanges(per)
   const resp = await fetch(GA4_BASE + '/' + propertyId + ':batchRunReports', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -186,7 +235,7 @@ function siteOf(status: string, message: string): string {
   return 'unknown'
 }
 
-async function subscriberCounts() {
+async function subscriberCounts(per: Periods) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key) throw new Error('Server misconfigured')
   const r = await fetch(SB_URL + '/rest/v1/leads?source=eq.newsletter&select=status,message,email,created_at&limit=100000', {
@@ -195,19 +244,28 @@ async function subscriberCounts() {
   if (!r.ok) throw new Error('Supabase ' + r.status)
   const rows: Array<{ status: string; message: string; email: string; created_at: string }> = await r.json()
 
-  const blank = () => ({ active: 0, new_30d: 0, awaiting_confirmation: 0, unsubscribed: 0, likely_bots: 0 })
+  // Totals (active, awaiting, unsubscribed, bots) are all-time. new_in_range counts
+  // active subscribers who signed up in the chosen range (cur) and the one before (prev).
+  const blank = () => ({
+    active: 0, new_in_range: { cur: 0, prev: 0 }, awaiting_confirmation: 0, unsubscribed: 0, likely_bots: 0,
+  })
   const out: Record<string, ReturnType<typeof blank>> = {
     'quantum5d.ai': blank(),
     'quantum5dconsulting.com': blank(),
     unknown: blank(),
   }
-  const now = Date.now()
+  const curFrom = etDayStart(per.cur.start)
+  const curTo = etDayStart(addDays(per.cur.end, 1))
+  const prevFrom = etDayStart(per.prev.start)
+  const prevTo = etDayStart(addDays(per.prev.end, 1))
   for (const row of rows) {
     const s = out[siteOf(row.status, row.message)]
     if (isLikelyBot(row.status, row.email)) { s.likely_bots++; continue }
     if (row.status === 'confirmed' || row.status === 'subscribed') {
       s.active++
-      if (now - Date.parse(row.created_at) <= 30 * DAY) s.new_30d++
+      const t = Date.parse(row.created_at)
+      if (t >= curFrom && t < curTo) s.new_in_range.cur++
+      else if (t >= prevFrom && t < prevTo) s.new_in_range.prev++
     } else if (row.status === 'pending') {
       s.awaiting_confirmation++
     } else if (row.status === 'unsubscribed') {
@@ -218,15 +276,15 @@ async function subscriberCounts() {
 }
 
 // ---------------- ACHE Study Smart (counts-only edge function) ----------------
-async function acheCounts(adminToken: string) {
-  const r = await fetch(ACHE_COUNTS_URL, { headers: { 'x-admin-token': adminToken } })
+async function acheCounts(adminToken: string, range: string) {
+  const r = await fetch(ACHE_COUNTS_URL + '?range=' + encodeURIComponent(range), { headers: { 'x-admin-token': adminToken } })
   const body = await r.json().catch(() => ({}))
   if (!r.ok || body.error) throw new Error('ACHE ' + r.status + (body.error ? ' ' + body.error : ''))
+  if (!body.signups_range || body.range !== range) throw new Error('ACHE range not supported')
   return {
     paying_members: body.paying_members,
     paying_members_period_end_passed: body.paying_members_period_end_passed,
-    signups_30d: body.signups_30d,
-    signups_prev_30d: body.signups_prev_30d,
+    signups_in_range: body.signups_range,
   }
 }
 
@@ -244,15 +302,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(401).json({ error: 'Unauthorized' })
   }
 
+  const rawRange = req.query.range
+  const range = rawRange === undefined ? '30d' : rawRange
+  if (typeof range !== 'string' || RANGE_NAMES.indexOf(range) < 0) {
+    return res.status(400).json({ error: 'Unknown range. Use 7d, 30d, 90d or ytd.' })
+  }
+  const per = rangePeriods(range, Date.now())
+
   // Every source is fetched on its own; one failing shows "not available" for that part only.
   const gaPromise = getAccessToken().then(
-    (token) => Promise.all(PROPERTIES.map((p) => ga4Site(token, p.id).catch((e) => ({ error: errMsg(e) })))),
+    (token) => Promise.all(PROPERTIES.map((p) => ga4Site(token, p.id, per).catch((e) => ({ error: errMsg(e) })))),
     (e) => PROPERTIES.map(() => ({ error: errMsg(e) })),
   )
   const [ga, subs, ache] = await Promise.all([
     gaPromise,
-    subscriberCounts().catch((e) => ({ error: errMsg(e) })),
-    acheCounts(adminToken).catch((e) => ({ error: errMsg(e) })),
+    subscriberCounts(per).catch((e) => ({ error: errMsg(e) })),
+    acheCounts(adminToken, range).catch((e) => ({ error: errMsg(e) })),
   ])
 
   const subsError = 'error' in subs ? (subs.error as string) : null
@@ -260,7 +325,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   return res.status(200).json({
     generated_at: new Date().toISOString(),
-    periods: { cur: 'Last 30 days (to yesterday)', prev: 'The 30 days before that' },
+    range,
+    range_label: RANGE_LABELS[range],
+    periods: per,
     bot_rule: 'Marked as bot, or a Gmail address with 3+ dots or a double dot, or an address with 3+ one-letter pieces between dots.',
     sites: PROPERTIES.map((p, i) => ({
       id: p.id,
