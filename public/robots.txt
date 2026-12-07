@@ -1,13 +1,11 @@
-# Training-only scrapers — no referral traffic, blocked by choice
+# AI crawlers — allowed by choice (same rules as everyone else)
 User-agent: GPTBot
-Disallow: /
-
 User-agent: Google-Extended
-Disallow: /
-
 User-agent: CCBot
-Disallow: /
+Allow: /
+Disallow: /api/
 
+# Blocked by choice
 User-agent: Bytespider
 Disallow: /
 
