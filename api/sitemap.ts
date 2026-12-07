@@ -10,6 +10,7 @@ const STATIC_PAGES = [
   { loc: '/blog', priority: '0.9', changefreq: 'daily' },
   { loc: '/services', priority: '0.8', changefreq: 'monthly' },
   { loc: '/about', priority: '0.7', changefreq: 'monthly' },
+  { loc: '/speaking', priority: '0.7', changefreq: 'monthly' },
   { loc: '/resources', priority: '0.8', changefreq: 'monthly' },
   { loc: '/case-studies', priority: '0.8', changefreq: 'monthly' },
   { loc: '/contact', priority: '0.6', changefreq: 'monthly' },
