@@ -20,6 +20,10 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
   process.exit(1);
 }
 
+// One name and one credentials line for every post (author field in Supabase is ignored).
+const AUTHOR_DISPLAY = 'Dr. Adetoro (Toro) Oriaifo, PharmD, MBA, FACHE, CHCEF, 340B ACE';
+const AUTHOR_SCHEMA = {"@type": "Person", "@id": "https://quantum5d.ai/about#person", "name": "Adetoro Oriaifo", "alternateName": "Dr. Adetoro (Toro) Oriaifo", "honorificPrefix": "Dr.", "honorificSuffix": "PharmD, MBA, FACHE, CHCEF, 340B ACE", "url": "https://quantum5d.ai/about"};
+
 // ── Fetch all published posts ──────────────────────────────────────
 async function fetchPosts() {
   const url = SUPABASE_URL + '/rest/v1/blog_posts?status=eq.published&select=*&order=created_at.desc';
@@ -218,7 +222,7 @@ function buildListingPage(posts) {
         'headline': p.title,
         'url': SITE + '/blog/' + p.slug,
         'datePublished': isoDate(p.published_date || p.created_at),
-        'author': { '@type': 'Person', 'name': p.author || 'Dr. Adetoro Oriaifo' }
+        'author': AUTHOR_SCHEMA
       };
     })
   });
@@ -294,10 +298,10 @@ function authorBoxHtml(post) {
   var mailto = 'mailto:?subject=' + encodeURIComponent(post.title)
     + '&body=' + encodeURIComponent('I thought you might find this useful:\n\n' + post.title + '\n' + url);
   return '<aside class="author-box" aria-label="About the author">\n'
-    + '<img class="ab-photo" src="/images/dr-oriaifo.jpeg" alt="Dr. Adetoro Oriaifo" width="72" height="72" loading="lazy">\n'
+    + '<img class="ab-photo" src="/images/dr-oriaifo.jpeg" alt="Dr. Adetoro (Toro) Oriaifo" width="72" height="72" loading="lazy">\n'
     + '<div class="ab-body">\n'
-    + '<p class="ab-name">Dr. Adetoro Oriaifo, PharmD</p>\n'
-    + '<p class="ab-line">Chief Pharmacy Officer at an FQHC, 340B ACE, and founder of Quantum5D.ai.</p>\n'
+    + '<p class="ab-name">Dr. Adetoro (Toro) Oriaifo</p>\n'
+    + '<p class="ab-line">PharmD, MBA, FACHE, CHCEF, 340B ACE. Chief Pharmacy Officer at an FQHC and founder of Quantum 5D Consulting.</p>\n'
     + '<p class="ab-links"><a href="/#contact">Ask me a question</a><span aria-hidden="true">&middot;</span><a href="' + esc(mailto) + '">Send this to a colleague</a></p>\n'
     + '<div class="ab-nl">\n'
     + '<label for="ab-nl-email">Get the monthly newsletter on 340B, coverage, and pharmacy operations.</label>\n'
@@ -323,14 +327,14 @@ function buildPostPage(post, sequence) {
   var title = post.seo_title || post.title;
   var desc = post.seo_description || post.excerpt || '';
   var pubDate = isoDate(post.published_date || post.created_at);
-  var author = post.author || 'Dr. Adetoro Oriaifo, PharmD, MBA, CHCEF, FACHE';
+  var author = AUTHOR_DISPLAY;
 
   var jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     'headline': title,
     'description': desc,
-    'author': { '@type': 'Person', 'name': author },
+    'author': AUTHOR_SCHEMA,
     'publisher': {
       '@type': 'Organization',
       'name': 'Quantum 5D Consulting',

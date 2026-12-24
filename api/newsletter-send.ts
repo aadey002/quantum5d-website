@@ -68,7 +68,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<p><strong>Quick hit:</strong> If your last 340B policy review was before July, it\'s time for a refresh. '
         + '<a href="https://quantum5dconsulting.com/resources/340B-Program-Compliance-Checklist.pdf" style="color:#7c3aed">Download our compliance checklist</a>.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -92,7 +92,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<p><strong>Also worth watching:</strong> The Inflation Reduction Act is compressing 340B margins drug by drug. Maximum Fair Prices are narrowing the spread between 340B acquisition cost and payer reimbursement. '
         + '<a href="https://quantum5d.ai/blog/ira-impact-340b-entities" style="color:#7c3aed">Read: How the IRA Impacts 340B Covered Entities &rarr;</a></p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -110,7 +110,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<p>The fix is consolidation: one register, organized by authority, with a named owner, a due date, and the evidence attached. When someone asks &ldquo;are we current on CLIA?&rdquo; the answer should take ten seconds, not ten minutes.</p>'
         + '<p style="margin-top:16px"><a href="https://quantum5d.ai/blog/five-340b-compliance-mistakes" style="color:#5347A4;font-weight:600">Related reading: Five 340B Compliance Mistakes That Will Cost You &rarr;</a></p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -133,7 +133,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<hr style="border:none;border-top:1px solid #E6E3F2;margin:24px 0">'
         + '<p><strong>Try it:</strong> What is Medicaid coverage loss costing your FQHC? <a href="https://quantum5d.ai/roi" style="color:#5347A4;font-weight:600">Calculate your number in 60 seconds &rarr;</a></p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -155,7 +155,7 @@ var ISSUES: NewsletterIssue[] = [
         + '</ol>'
         + '<p style="margin-top:16px"><a href="https://quantum5d.ai/blog/ira-impact-340b-entities" style="color:#5347A4;font-weight:600">Related reading: How the IRA Impacts 340B Covered Entities &rarr;</a></p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -172,7 +172,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<h3 style="color:#5347A4;font-size:18px">Fix the Priority Order</h3>'
         + '<p>The question isn\'t whether to chase abandoned prescriptions. It\'s which ones to chase first. Rank by clinical criticality: the patient whose A1C is climbing matters more than the auto-refill sitting on will-call. And the scripts that shouldn\'t be chased at all &mdash; OTC switches, duplicates, patient opt-outs &mdash; stop wasting time on those.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -193,7 +193,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<p>The boards that run clean aren\'t doing more work. They\'re doing the same work in a structure that doesn\'t let things fall through.</p>'
         + '<p style="margin-top:16px"><a href="https://quantum5d.ai/blog/board-does-not-understand-pharmacy-program" style="color:#5347A4;font-weight:600">Related reading: Why Your Board Does Not Understand Your Pharmacy Program &rarr;</a></p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -210,7 +210,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<p>What the compensation committee actually needs: comparable data from organizations your size, an independent review process, and contemporaneous documentation of the decision. If any of those three are missing, the presumption doesn\'t hold.</p>'
         + '<p>Start with HRSA\'s <a href="https://data.hrsa.gov/tools/data-reporting" style="color:#7c3aed">UDS data</a> and public 990 filings for peer organizations. The data is free. The discipline of using it is what most boards lack.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -226,7 +226,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<h3 style="color:#5347A4;font-size:18px">Kill. Fix. Invest. Grow. Keep.</h3>'
         + '<p>Plot every service line on two axes: productivity (visits per provider FTE) and cost per visit. The ones in the bottom-right quadrant &mdash; low productivity, high cost &mdash; are the ones that need a decision. Use HRSA UDS peer data for benchmarks. The verdict is usually obvious once the data is visible.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -246,7 +246,7 @@ var ISSUES: NewsletterIssue[] = [
         + '</ul>'
         + '<p>Before your next outreach campaign, run a validation pass on your patient phone file. Most PMS systems can export the list. A disconnected number is worse than no number &mdash; it consumes staff time and produces nothing. Clean the file first, then measure your contact rate.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -261,7 +261,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<p>The high-risk complaints don\'t look different from the low-risk ones until someone spends 30 minutes reading the file. Meanwhile, a compounder cutting corners sits in the backlog.</p>'
         + '<p>The structural problem is triage speed, not triage effort. Every day a high-risk complaint sits unread is a day the board is carrying liability it doesn\'t know about.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },
@@ -287,7 +287,7 @@ var ISSUES: NewsletterIssue[] = [
         + '<hr style="border:none;border-top:1px solid #E6E3F2;margin:24px 0">'
         + '<p><strong>That\'s a wrap on Year 1.</strong> Thank you for reading FQHC Operations Intelligence. We\'ll be back in August with a new season. If there\'s a topic you want us to cover, just reply to this email.</p>'
         + '<p style="margin-top:24px">&mdash; Dr. Tee<br>'
-        + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+        + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
       , email)
     }
   },

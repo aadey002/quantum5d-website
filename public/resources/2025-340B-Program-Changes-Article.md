@@ -1,6 +1,6 @@
 # 2025 340B Program Changes: What Healthcare Organizations Need to Know
 
-**Author:** Dr. George Oriaifo, PharmD  
+**Author:** Dr. Adetoro (Toro) Oriaifo, PharmD, MBA, FACHE, CHCEF, 340B ACE  
 **Organization:** Quantum 5D Consulting  
 **Publication Date:** January 2025  
 **Reading Time:** 15 minutes
@@ -179,7 +179,7 @@ The 2025 340B program changes represent a significant evolution in program overs
 
 ## About the Author
 
-Dr. George Oriaifo, PharmD, is a leading expert in 340B program compliance and pharmacy operations optimization. With over 15 years of experience in healthcare consulting, he has helped numerous organizations navigate complex regulatory environments and maximize program benefits.
+Dr. Adetoro (Toro) Oriaifo is Vice President and Chief Pharmacy Officer at a multi-site FQHC, where she grew pharmacy from $13M to $28.3M. She serves on the Maryland Board of Pharmacy and reviews federal grants for HRSA and SAMHSA. She founded Quantum 5D Consulting to help health centers run better and use AI safely.
 
 ## Contact Information
 

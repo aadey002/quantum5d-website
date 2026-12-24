@@ -1,6 +1,6 @@
 # The Future of 340B: Trends and Predictions for Healthcare Organizations
 
-**Author:** Dr. George Oriaifo, PharmD  
+**Author:** Dr. Adetoro (Toro) Oriaifo, PharmD, MBA, FACHE, CHCEF, 340B ACE  
 **Organization:** Quantum 5D Consulting  
 **Publication Date:** January 2025  
 **Reading Time:** 17 minutes
@@ -429,7 +429,7 @@ The future of 340B requires proactive preparation and strategic thinking. Organi
 
 ## About the Author
 
-Dr. George Oriaifo, PharmD, is a recognized thought leader in 340B program strategy and healthcare innovation. He regularly advises organizations on future-state planning and strategic transformation initiatives.
+Dr. Adetoro (Toro) Oriaifo is Vice President and Chief Pharmacy Officer at a multi-site FQHC, where she grew pharmacy from $13M to $28.3M. She serves on the Maryland Board of Pharmacy and reviews federal grants for HRSA and SAMHSA. She founded Quantum 5D Consulting to help health centers run better and use AI safely.
 
 ## Contact Information
 

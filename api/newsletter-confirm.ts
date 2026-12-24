@@ -114,7 +114,7 @@ function buildWelcomeHtml(firstName: string): string {
     + '<a href="https://quantum5dconsulting.com/resources/340b-savings-calculator.pdf" style="color:#7c3aed;font-weight:bold;font-size:16px;text-decoration:none">340B Savings Calculator &amp; ROI Tool</a>'
     + '<p style="color:#6b21a8;margin:4px 0 0;font-size:14px">Quantify your program savings and identify opportunities</p></div></div>'
     + '<p>Questions? Just reply to this email.</p>'
-    + '<p style="margin-top:24px">&mdash; Dr. Tee<br><span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+    + '<p style="margin-top:24px">&mdash; Dr. Tee<br><span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
     + '<p style="color:#999;font-size:13px;margin-top:36px;border-top:1px solid #E6E3F2;padding-top:16px">'
     + '<span style="color:#5347A4;font-family:Georgia,serif;font-weight:600">FQHC Operations Intelligence</span><br>'
     + 'Quantum 5D Consulting, LLC<br>'
