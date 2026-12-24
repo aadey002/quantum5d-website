@@ -1,6 +1,6 @@
 # Quantum 5D — Applied AI Prototype Lab
 
-> Applied AI prototypes for FQHC operations, pharmacy programs, 340B strategy, and compliance oversight. Built by Dr. Adetoro Oriaifo, PharmD, MBA, FACHE.
+> Applied AI prototypes for FQHC operations, pharmacy programs, 340B strategy, and compliance oversight. Built by Dr. Adetoro (Toro) Oriaifo, PharmD, MBA, FACHE, CHCEF, 340B ACE.
 
 Quantum 5D develops and evaluates applied AI prototypes for federally qualified health centers (FQHCs), pharmacy programs, 340B strategy, and healthcare compliance oversight. All prototypes use synthetic data and are labeled as interactive demonstrations — not production software. The site is an educational resource, not a commercial product catalog.
 
@@ -43,4 +43,9 @@ Quantum 5D develops and evaluates applied AI prototypes for federally qualified 
 
 ## About the Author
 
-Dr. Adetoro Oriaifo, PharmD, MBA, CHCEF, FACHE — pharmacist, healthcare executive, and founder of Quantum 5D Consulting. Former multi-site FQHC pharmacy director with expertise in 340B program management, HRSA compliance, Medicaid strategy, and pharmacy operations.
+Dr. Adetoro (Toro) Oriaifo, PharmD, MBA, FACHE, CHCEF, 340B ACE, is an FQHC pharmacy executive and the founder of Quantum 5D Consulting. She helps health centers grow pharmacy, use 340B well and put AI to work safely.
+
+Dr. Adetoro (Toro) Oriaifo is Vice President and Chief Pharmacy Officer at a multi-site FQHC, where she grew pharmacy from $13M to $28.3M. She serves on the Maryland Board of Pharmacy and reviews federal grants for HRSA and SAMHSA. She founded Quantum 5D Consulting to help health centers run better and use AI safely.
+
+Also known as Toro Oriaifo. Newsletter sign-off: Dr. Tee.
+Profiles: https://quantum5d.ai/about, https://quantum5d.ai/speaking, https://www.linkedin.com/in/adetorooriaifo/

@@ -96,7 +96,7 @@ function buildWelcomeHtml(name: string): string {
     + '</div>'
     + '<p>Questions? Just reply to this email — it comes straight to me.</p>'
     + '<p style="margin-top:24px">— Dr. Tee<br>'
-    + '<span style="color:#666;font-size:14px">Founder, Quantum 5D Consulting</span></p>'
+    + '<span style="color:#666;font-size:14px">Dr. Adetoro (Toro) Oriaifo, Founder, Quantum 5D Consulting</span></p>'
     + '<p style="color:#999;font-size:13px;margin-top:36px;border-top:1px solid #E6E3F2;padding-top:16px">'
     + '<span style="color:#5347A4;font-family:Georgia,serif;font-weight:600">FQHC Operations Intelligence</span><br>'
     + 'Quantum 5D Consulting, LLC<br>'
